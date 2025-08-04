@@ -13,8 +13,7 @@ A.SUBPLOT_W_SPACE = 0.0
 
 def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
          n_random_trajs_to_display=None, save_plots_dir=None,
-         plot_the_size_of_compartments=False,
-         collect_only_aggregated_outcomes=False):
+         plot_the_size_of_compartments=False):
     """
     :param prev_multiplier: (int) to multiply the simulation time to convert it to year, week, or day.
     :param incd_multiplier: (int) to multiply the simulation period to covert it to year, week, or day.
@@ -22,7 +21,6 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
     :param n_random_trajs_to_display: (int) number of trajectories to display
     :param save_plots_dir: (string) directory to save
     :param plot_the_size_of_compartments: (bool) if plot the size of all compartments
-    :param collect_only_aggregated_outcomes: (bool) if only aggregated outcomes are collected
     """
 
     print('Making plots ...')
