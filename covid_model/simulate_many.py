@@ -4,7 +4,7 @@ from covid_model.visualization.plot_trajs import plot
 from scr import model as M
 from scr.settings import COVIDSettings
 
-N = 100  # N_SIM_TRAINING  # number of simulation
+N = 500  # N_SIM_TRAINING  # number of simulation
 IF_NOVEL_VARIANT = True     # default True
 IF_MITIGATION = True        # default True
 

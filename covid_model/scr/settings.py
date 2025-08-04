@@ -10,9 +10,12 @@ class COVIDSettings(ModelSettings):
 
     def __init__(self, if_calibrating=False,
                  novel_variant_will_emerge=True,
-                 mitigating_strategies_on=True):
+                 mitigating_strategies_on=True,
+                 collect_only_aggregated_outcomes=False ):
 
         ModelSettings.__init__(self)
+
+        self.collectOnlyAggregatedOutcomes = collect_only_aggregated_outcomes
 
         self.novelVariantWillEmerge = novel_variant_will_emerge
         self.mitigatingStrategiesOn = mitigating_strategies_on
