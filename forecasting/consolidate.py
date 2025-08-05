@@ -4,14 +4,14 @@ import pandas as pd
 from num2words import num2words
 
 # The goal is to convert the long simulation data into a wide format
-def build_trajectory_dataset(sim_folder='sim_data/', weeks=52, bed_threshold=0.00015):
+def build_trajectory_dataset(sim_folder='sim_data/', start_week=1, weeks=52, bed_threshold=0.00015):
     all_trajectory_rows = []
 
     csv_files = [f for f in os.listdir(sim_folder) if f.endswith('.csv') and f.startswith('trajectory')]
 
     for file in csv_files:
         try:
-            # Extract trajectory number (e.g., from "trajectory 15 - 892347.csv")
+            # Extract trajectory number ("trajectory *15* ...")
             match = re.search(r'trajectory (\d+)', file)
             if not match:
                 print(f"Skipping {file}: trajectory number not found")
@@ -26,7 +26,7 @@ def build_trajectory_dataset(sim_folder='sim_data/', weeks=52, bed_threshold=0.0
                 print(f"Skipping {file}: required columns missing")
                 continue
 
-            df = df[df['Observation Period'] >= 1]
+            df = df[df['Observation Period'] >= start_week]
             df = df.sort_values('Observation Period')
 
             # Keep only the first `weeks` rows (weeks 1–52)
@@ -51,8 +51,6 @@ def build_trajectory_dataset(sim_folder='sim_data/', weeks=52, bed_threshold=0.0
             continue
 
     return pd.DataFrame(all_trajectory_rows)
-
-
 
 
 
