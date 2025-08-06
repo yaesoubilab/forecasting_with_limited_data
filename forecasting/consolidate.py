@@ -40,6 +40,11 @@ def build_trajectory_dataset(sim_folder='sim_data/', start_week=1, weeks=52, bed
                 admit = row.get('New hospitalization rate', None)
                 bed = row.get('Hospital occupancy rate', None)
 
+                #  Here we amplify
+                admit = admit * 100000
+                bed = bed * 100000
+                ################################
+
                 row_data[f"week_{week_str}_admits"] = admit
                 row_data[f"week_{week_str}_beds"] = bed
                 row_data[f"week_{week_str}_beds_over_15_100k"] = int(bed > bed_threshold) if pd.notnull(bed) else None
@@ -55,5 +60,5 @@ def build_trajectory_dataset(sim_folder='sim_data/', start_week=1, weeks=52, bed
 
 
 if __name__ == "__main__":
-    df_trajectories = build_trajectory_dataset()
-    df_trajectories.to_csv("processed_trajectories_500_train.csv", index=False)
+    df_trajectories = build_trajectory_dataset(start_week=1, weeks=120)
+    df_trajectories.to_csv("processed_trajectories_500_amp.csv", index=False)
