@@ -64,7 +64,7 @@ def simulate(n=N,
 if __name__ == "__main__":
 
     simulate(n=N,
-             n_to_display=min(100, N),
+             n_to_display=N,
              calibrated=USE_CALIBRATED_MODEL,
              novel_variant_will_emerge=IF_NOVEL_VARIANT,
              mitigating_strategies_on=IF_MITIGATION)
