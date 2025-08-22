@@ -4,7 +4,7 @@ import pandas as pd
 from num2words import num2words
 
 # The goal is to convert the long simulation data into a wide format
-def build_trajectory_dataset(sim_folder='sim_data/', start_week=1, weeks=52, bed_threshold=0.00015):
+def build_trajectory_dataset(sim_folder='sim_data/', start_week=1, weeks=52, bed_threshold=15):
     all_trajectory_rows = []
 
     csv_files = [f for f in os.listdir(sim_folder) if f.endswith('.csv') and f.startswith('trajectory')]
@@ -60,5 +60,5 @@ def build_trajectory_dataset(sim_folder='sim_data/', start_week=1, weeks=52, bed
 
 
 if __name__ == "__main__":
-    df_trajectories = build_trajectory_dataset(start_week=1, weeks=120)
-    df_trajectories.to_csv("processed_trajectories_500_amp.csv", index=False)
+    df_trajectories = build_trajectory_dataset(start_week=1, weeks=120, bed_threshold=15)
+    df_trajectories.to_csv("processed_trajectories_1000.csv", index=False)
