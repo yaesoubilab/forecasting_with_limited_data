@@ -9,18 +9,22 @@ from sklearn.metrics import f1_score, matthews_corrcoef, roc_auc_score, average_
 import regex as re
 import pickle
 import glob
-from imblearn.over_sampling import SMOTE
-from imblearn.combine import SMOTETomek
-from imblearn.pipeline import Pipeline
 import os
 import math
+from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
+from sklearn.model_selection import GridSearchCV
 
 ################# These are the training functions #######################
 def hyperparameter_train_DT(X_train, y_train, decision_tree):
     # Here are the hyperparamters
     param_grid = {
-        'criterion': ['gini', 'entropy'],
-        'max_depth': np.arange(2, 5, 1)}
+    'criterion': ['gini', 'entropy'],
+    'max_depth': np.arange(2, 10, 1),
+    'min_samples_split': [2, 5, 10],
+    'min_samples_leaf': [1, 3, 5],
+    'max_features': ['sqrt', 'log2', None]
+}
 
     # Now we construct the grid of hyperparamters to train
     grid_search = GridSearchCV(estimator=decision_tree,
@@ -89,6 +93,51 @@ def hyperparameter_train_LR(X_train, y_train, logistic):
 
     return best_model
 
+def hyperparameter_train_RF(X_train, y_train):
+    # Here are the hyperparameters for a Random Forest
+    param_grid = {
+        'n_estimators': [50, 100, 200],
+        'max_depth': [2, 4, 6],
+        'min_samples_split': [2, 5, 10]
+    }
+
+    # Construct the grid search
+    grid_search = GridSearchCV(estimator=RandomForestClassifier(random_state=42),
+                               param_grid=param_grid,
+                               scoring='f1',
+                               cv=5,
+                               n_jobs=-1,
+                               verbose=1)
+
+    # Evaluate and fit the model
+    grid_search.fit(X_train, y_train)
+
+    # Return the best model
+    return grid_search.best_estimator_
+
+def hyperparameter_train_XGB(X_train, y_train):
+    # Here are the hyperparameters for an XGBoost model
+    param_grid = {
+        'n_estimators': [50, 100, 200],
+        'max_depth': [3, 5, 7],
+        'learning_rate': [0.01, 0.1, 0.2],
+        'subsample': [0.8, 1.0]
+    }
+
+    # Construct the grid search
+    grid_search = GridSearchCV(estimator=XGBClassifier(use_label_encoder=False, eval_metric='logloss', random_state=42),
+                               param_grid=param_grid,
+                               scoring='f1',
+                               cv=5,
+                               n_jobs=-1,
+                               verbose=1)
+
+    # Evaluate and fit the model
+    grid_search.fit(X_train, y_train)
+
+    # Return the best model
+    return grid_search.best_estimator_
+
 
 
 ################# These are the data aggregation funtions ##############################
@@ -120,6 +169,27 @@ def get_feature_values(df, week):
     for features in zip(c1, c2, c3):
         X_rows.append([features[0], features[1], features[2]])
 
+    return X_rows
+
+def get_feature_values_delta(df, week):
+    curr_week_str = num2words(week)
+
+    admit_column = f'week_{curr_week_str}_admits'
+    beds_column = f'week_{curr_week_str}_beds'
+    admits_delta_column = f'week_{curr_week_str}_delta_admits'
+    beds_delta_column = f'week_{curr_week_str}_delta_admits'
+    beds_over_column = f'week_{curr_week_str}_beds_over_15_100k'
+
+
+    c1 = df[admit_column]
+    c2 = df[beds_column]
+    c3 = df[admits_delta_column]
+    c4 = df[beds_delta_column]
+    c5 = df[beds_over_column]
+
+    X_rows = []
+    for features in zip(c1, c2, c3, c4, c5):
+        X_rows.append([features[0], features[1], features[2], features[3], features[4]])
     return X_rows
 
 def get_target_column(df, week, how_far):
@@ -254,7 +324,7 @@ def prep_training_data_cumulative(dataset, week, weeks_ahead=3):
 
 def week_to_word(week_num):
     """Converts a number to its ordinal word representation."""
-    return num2words(week_num, to='ordinal')
+    return num2words(week_num)
 
 def add_exceeds_threshold(df, beds_col_name, new_col_name, threshold):
     """Adds a new binary column indicating if beds exceed a threshold."""
@@ -510,7 +580,13 @@ def get_feature_and_target_rows(df, week, how_far):
 
     return X_rows, y_rows
 
+def check_if_na(df_new):
+    columns_with_nan = df_new.columns[df_new.isna().any()]
+    print(list(columns_with_nan))
 
+    rows_with_nan = df_new[df_new.isna().any(axis=1)]
+    print(rows_with_nan)
+    return columns_with_nan, rows_with_nan
 
 #################### These are for the data analysis ##########################
 def find_percent_over(df):
