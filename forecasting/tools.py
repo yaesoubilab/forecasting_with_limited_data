@@ -1,12 +1,11 @@
 from word2number import w2n
 from num2words import num2words
-import re
 import pandas as pd
 import numpy as np
 from num2words import num2words
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import f1_score, matthews_corrcoef, roc_auc_score, average_precision_score
-import regex as re
+import re
 import pickle
 import glob
 import os
