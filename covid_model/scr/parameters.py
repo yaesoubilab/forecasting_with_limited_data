@@ -45,9 +45,9 @@ class COVIDParameters(EpiParameters):
         self.sizeI0 = UniformDiscrete(minimum=1, maximum=5)
 
         # dominant strain
-        self.R0 = Beta(mean=2.5, st_dev=0.75, minimum=1.5, maximum=3.5)
-        self.durE = Beta(mean=5 * d, st_dev=0.5 * d, minimum=1.5 * d, maximum=6 * d)
-        self.durI = Beta(mean=4 * d, st_dev=0.5 * d, minimum=2 * d, maximum=8 * d)
+        self.R0 = Uniform(1.1, 3.1) # Beta(mean=2.2, st_dev=.75, minimum=1.2, maximum=3.2)
+        self.durE = Uniform(1*d, 7*d) # Beta(mean=5 * d, st_dev=0.5 * d, minimum=1.5 * d, maximum=6 * d)
+        self.durI = Uniform(1*d, 7*d) # Beta(mean=4 * d, st_dev=0.5 * d, minimum=2 * d, maximum=8 * d)
         self.durR = Uniform(0.25, 1)
         self.probHosp18To64 = Uniform(0.0001, 0.01)  # age group 18-29 as the reference
         self.exponentRelativeProbHosp0To17 = Uniform(-3, 2)
@@ -64,7 +64,10 @@ class COVIDParameters(EpiParameters):
         self.durHospByProfile = []
         for v in range(self.nVariants):
             for s in range(self.nVaccStatus):
-                self.durHospByProfile.append(Beta(mean=10 * d, st_dev=1 * d, minimum=5 * d, maximum=15 * d))
+                self.durHospByProfile.append(
+                    Uniform(5*d, 15*d)
+                    # Beta(mean=10 * d, st_dev=1 * d, minimum=5 * d, maximum=15 * d)
+                )
 
         # to model the increase in the duration of infection-induced immunity after vaccination
         self.ratioToIncreaseDurRAfterVacc = Uniform(1.0, 2.0)

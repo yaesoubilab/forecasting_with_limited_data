@@ -171,10 +171,10 @@ def add_calibration_info(settings,
             feasible_max=CUM_HOSP_RATE_OVERALL[0][3]*1.25 / 100000,
             period=[0, FEASIBILITY_PERIOD]))
 
-    # calibration information for hospitalization rate by age
-    for a in range(age_groups_profiles.nAgeGroups):
-        cum_hosp_rate_by_age[a + 1].add_calibration_targets(
-            ratios=settings.cumHospRateByAgeMean[a], survey_sizes=settings.cumHospRateByAgeN[a])
+    # # calibration information for hospitalization rate by age
+    # for a in range(age_groups_profiles.nAgeGroups):
+    #     cum_hosp_rate_by_age[a + 1].add_calibration_targets(
+    #         ratios=settings.cumHospRateByAgeMean[a], survey_sizes=settings.cumHospRateByAgeN[a])
 
     # calibration information for the overall vaccination coverage
     cum_vaccine_rate_by_age[0].add_calibration_targets(
@@ -186,11 +186,11 @@ def add_calibration_info(settings,
             cum_vaccine_rate_by_age[a + 1].add_calibration_targets(
                 ratios=settings.cumVaccRateByAgeMean[a], variances=settings.cumVaccRateByAgeVar[a])
 
-    # calibration information for the percentage of infection associated with the novel variant
-    perc_incd_delta.add_calibration_targets(
-        ratios=settings.percInfWithNovelMean, survey_sizes=settings.percInfWithNovelN,
-        # variances=settings.percInfWithNovelVar
-    )
+    # # calibration information for the percentage of infection associated with the novel variant
+    # perc_incd_delta.add_calibration_targets(
+    #     ratios=settings.percInfWithNovelMean, survey_sizes=settings.percInfWithNovelN,
+    #     # variances=settings.percInfWithNovelVar
+    # )
     perc_incd_delta.add_feasible_conditions(
         feasible_conditions=FeasibleConditions(
             min_threshold_to_hit=0.2,

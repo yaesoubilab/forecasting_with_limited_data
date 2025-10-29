@@ -1,10 +1,9 @@
 import warnings
 
-from covid_model.model import build_covid_model
-from covid_model.settings import COVIDSettings
-from deampy.in_out_functions import make_directory
-
 import apacepy.calibration as calib
+from covid_model.scr.model import build_covid_model
+from covid_model.scr.settings import COVIDSettings
+from deampy.in_out_functions import make_directory
 from definitions import N_SIM_CALIBRATION, N_SIM_TRAINING, N_SIM_VALIDATION, CALIB_PERIOD, ROOT_DIR
 from simulate_many import simulate
 
