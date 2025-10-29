@@ -1,8 +1,8 @@
 from apacepy.inputs import EpiParameters
 from apacepy.inputs import InfectivityFromR0
 from deampy.parameters import Constant, Multinomial, AnOutcomeOfAMultiVariateDist, Inverse, Logit, Product, \
-    OneMinus, MatrixOfParams, TimeDependentSigmoid, \
-    Beta, Uniform, UniformDiscrete, Gamma, Equal, OneMinusTimes, \
+    OneMinus, MatrixOfParams, TimeDependentSigmoid, TenToPower, \
+    Beta, Uniform, UniformDiscrete, Equal, OneMinusTimes, \
     SigmoidOnModelOutput, TimeDependentCosine
 from definitions import AgeGroups, Variants, ProfileDefiner
 
@@ -25,7 +25,7 @@ class COVIDParameters(EpiParameters):
         # -------- model main parameters -------------
         # age groups: ['0-4yrs', '5-12yrs', '13-17yrs', '18-29yrs', '30-49yrs', '50-64yrs', '65-74yrs', '75+yrs']
         us_age_dist = [0.060, 0.100, 0.064, 0.163, 0.256, 0.192, 0.096, 0.069]
-        hosp_relative_risk = [0.5, 0.5, 0.25, 1, 2, 6, 20, 65]
+        # hosp_relative_risk = [0.5, 0.5, 0.25, 1, 2, 6, 20, 65]
         # prob_death = [0.002, 0.002, 0.002, 0.026, 0.026, 0.079, 0.141, 0.209]
         prob_death = [0.01]*8
         import_rate = 52 * 5 / 8 # distributed uniformly over age groups
@@ -49,7 +49,9 @@ class COVIDParameters(EpiParameters):
         self.durE = Beta(mean=5 * d, st_dev=0.5 * d, minimum=1.5 * d, maximum=6 * d)
         self.durI = Beta(mean=4 * d, st_dev=0.5 * d, minimum=2 * d, maximum=8 * d)
         self.durR = Uniform(0.25, 1)
-        self.probHosp18To29 = Uniform(0.0005, 0.005)  # age group 18-29 as the reference
+        self.probHosp18To64 = Uniform(0.0001, 0.01)  # age group 18-29 as the reference
+        self.exponentRelativeProbHosp0To17 = Uniform(-3, 2)
+        self.exponentRelativeProbHosp65Plus = Uniform(-3, 2)
 
         # seasonality
         self.seasonalityParams = [
@@ -188,19 +190,16 @@ class COVIDParameters(EpiParameters):
         self.matrixOfPercChangeInContactsY2 = None
 
         self.calculate_dependent_params(us_age_dist=us_age_dist,
-                                        hosp_relative_risk=hosp_relative_risk,
                                         prob_death=prob_death,
                                         importation_rate=import_rate,
-                                        contact_matrix=contact_matrix,
-                                        novel_variant_will_emerge=novel_variant_will_emerge)
+                                        contact_matrix=contact_matrix)
 
         # build the dictionary of parameters
         self.build_dict_of_params()
 
     def calculate_dependent_params(self,
-                                   us_age_dist, hosp_relative_risk,
-                                   prob_death, importation_rate, contact_matrix,
-                                   novel_variant_will_emerge):
+                                   us_age_dist,
+                                   prob_death, importation_rate, contact_matrix):
 
         self.baseContactMatrix = MatrixOfParams(matrix_of_params_or_values=contact_matrix)
         self.distS0ToSs = Multinomial(par_n=self.sizeS0, p_values=us_age_dist)
@@ -280,11 +279,12 @@ class COVIDParameters(EpiParameters):
 
         # relative probability of hospitalization to age 18-29
         for a in range(self.nAgeGroups):
-            if a == AgeGroups.Age_18_29.value:
+            if a in (AgeGroups.Age_18_29.value, AgeGroups.Age_30_49.value, AgeGroups.Age_50_64.value):
                 self.relativeProbHospByAge[a] = Constant(1)
+            elif a in (AgeGroups.Age_0_4.value, AgeGroups.Age_5_12.value, AgeGroups.Age_13_17.value):
+                self.relativeProbHospByAge[a] = TenToPower(self.exponentRelativeProbHosp0To17)
             else:
-                self.relativeProbHospByAge[a] = Gamma(mean=hosp_relative_risk[a],
-                                                      st_dev=hosp_relative_risk[a] * 0.1)
+                self.relativeProbHospByAge[a] = TenToPower(self.exponentRelativeProbHosp65Plus)
 
         # probability of hospitalization by age and profile
         for a in range(self.nAgeGroups):
@@ -293,7 +293,7 @@ class COVIDParameters(EpiParameters):
                     p = self.pd.get_profile_index(variant=v, vacc_status=vs)
                     if vs == 0 and v == Variants.ORIGINAL.value:
                         self.probHospByAgeAndProfile[a][p] = Product(
-                            parameters=[self.probHosp18To29, self.relativeProbHospByAge[a]])
+                            parameters=[self.probHosp18To64, self.relativeProbHospByAge[a]])
                     else:
                         # adjust with respect to the profile of original variant and unvaccinated
                         self.probHospByAgeAndProfile[a][p] = Product(
@@ -419,8 +419,10 @@ class COVIDParameters(EpiParameters):
              'Ratio of hospitalization probability by profile': self.ratioProbHospByProfile,
 
              # prob hospitalization
-             'Prob hosp for 18-29': self.probHosp18To29,
-             'Relative prob hosp by age': self.relativeProbHospByAge,
+             'Prob hosp for 18-64': self.probHosp18To64,
+             'Exponent relative prob hosp for 0-17': self.exponentRelativeProbHosp0To17,
+             'Exponent relative prob hosp for 65+': self.exponentRelativeProbHosp65Plus,
+             'Relative prob hosp': self.relativeProbHospByAge,
              'Prob hosp': self.probHospByAgeAndProfile,
 
              # time in compartments
