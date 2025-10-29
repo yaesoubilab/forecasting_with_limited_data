@@ -160,8 +160,8 @@ def add_calibration_info(settings,
             feasible_max=MAX_PREV_IMMUNE_FROM_INF / 100,
             period=[0, FEASIBILITY_PERIOD]))
 
-    prev_immune_from_inf.add_calibration_targets(
-        ratios=settings.prevImmFromInfMean, variances=settings.prevImmFromInfVar)
+    # prev_immune_from_inf.add_calibration_targets(
+    #     ratios=settings.prevImmFromInfMean, variances=settings.prevImmFromInfVar)
 
     # calibration information for the overall hospitalization rate
     cum_hosp_rate_by_age[0].add_calibration_targets(

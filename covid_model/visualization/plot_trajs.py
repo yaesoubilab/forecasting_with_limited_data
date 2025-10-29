@@ -103,7 +103,7 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
     obs_hosp_occ_rate = A.TrajPlotInfo(
         outcome_name='Hospital occupancy rate',
         title='Rate of hospital occupancy\n(per 100,000 population)',
-        y_range=(0, 150), y_multiplier=100000, x_multiplier=prev_multiplier,
+        y_range=(0, 160), y_multiplier=100000, x_multiplier=prev_multiplier,
         calibration_info=A.CalibrationTargetPlotInfo(
             feasible_range_info=A.FeasibleRangeInfo(
                 x_range=[0, FEASIBILITY_PERIOD*52],
@@ -112,7 +112,7 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
     obs_hosp_rate = A.TrajPlotInfo(
         outcome_name='Obs: New hospitalization rate',
         title='Rate of new hospitalizations\n(per 100,000 population)',
-        y_range=(0, 150), y_multiplier=100000, x_multiplier=incd_multiplier,
+        y_range=(0, 160), y_multiplier=100000, x_multiplier=incd_multiplier,
         calibration_info=A.CalibrationTargetPlotInfo(
             feasible_range_info=A.FeasibleRangeInfo(
                 x_range=[0, FEASIBILITY_PERIOD*52],
@@ -128,11 +128,12 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
         outcome_name='Obs: Prevalence with immunity from infection',
         title='Prevalence of population with\nimmunity from infection (%)',
         y_range=(0, 100), y_multiplier=100, x_multiplier=prev_multiplier,
-        calibration_info=A.CalibrationTargetPlotInfo(
-            rows_of_data=PREV_IMMUNE_FROM_INF,
-            feasible_range_info=A.FeasibleRangeInfo(
-                x_range=[0, FEASIBILITY_PERIOD * 52],
-                y_range=[0, MAX_PREV_IMMUNE_FROM_INF])))
+        # calibration_info=A.CalibrationTargetPlotInfo(
+        #     rows_of_data=PREV_IMMUNE_FROM_INF,
+        #     feasible_range_info=A.FeasibleRangeInfo(
+        #         x_range=[0, FEASIBILITY_PERIOD * 52],
+        #         y_range=[0, MAX_PREV_IMMUNE_FROM_INF]))
+    )
     obs_cum_vacc_rate = A.TrajPlotInfo(
         outcome_name='Obs: Cumulative vaccination rate',
         title='Prevalence of vaccinated\nindividuals (%)',

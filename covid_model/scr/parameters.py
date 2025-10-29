@@ -1,10 +1,9 @@
+from apacepy.inputs import EpiParameters
+from apacepy.inputs import InfectivityFromR0
 from deampy.parameters import Constant, Multinomial, AnOutcomeOfAMultiVariateDist, Inverse, Logit, Product, \
     OneMinus, MatrixOfParams, TimeDependentSigmoid, \
     Beta, Uniform, UniformDiscrete, Gamma, Equal, OneMinusTimes, \
     SigmoidOnModelOutput, TimeDependentCosine
-
-from apacepy.inputs import EpiParameters
-from apacepy.inputs import InfectivityFromR0
 from definitions import AgeGroups, Variants, ProfileDefiner
 
 
@@ -27,7 +26,8 @@ class COVIDParameters(EpiParameters):
         # age groups: ['0-4yrs', '5-12yrs', '13-17yrs', '18-29yrs', '30-49yrs', '50-64yrs', '65-74yrs', '75+yrs']
         us_age_dist = [0.060, 0.100, 0.064, 0.163, 0.256, 0.192, 0.096, 0.069]
         hosp_relative_risk = [0.5, 0.5, 0.25, 1, 2, 6, 20, 65]
-        prob_death = [0.002, 0.002, 0.002, 0.026, 0.026, 0.079, 0.141, 0.209]
+        # prob_death = [0.002, 0.002, 0.002, 0.026, 0.026, 0.079, 0.141, 0.209]
+        prob_death = [0.01]*8
         import_rate = 52 * 5 / 8 # distributed uniformly over age groups
         contact_matrix = [
             [2.598, 1.312, 0.316, 2.551, 1.08, 1.146, 0.258, 0.141],

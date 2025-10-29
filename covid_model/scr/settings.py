@@ -105,14 +105,14 @@ class COVIDSettings(ModelSettings):
                         self.cumHospRateByAgeN[a].append(None)
 
                 # prevalence of population with immunity after infection
-                if week == PREV_IMMUNE_FROM_INF[0][0]:
-                    self.prevImmFromInfMean.append(PREV_IMMUNE_FROM_INF[0][1] * 0.01)
-                    self.prevImmFromInfVar.append(
-                        0.25*(CUM_HOSP_RATE_OVERALL[0][3]-CUM_HOSP_RATE_OVERALL[0][2])*0.01
-                    )
-                else:
-                    self.prevImmFromInfMean.append(None)
-                    self.prevImmFromInfVar.append(None)
+                # if week == PREV_IMMUNE_FROM_INF[0][0]:
+                #     self.prevImmFromInfMean.append(PREV_IMMUNE_FROM_INF[0][1] * 0.01)
+                #     self.prevImmFromInfVar.append(
+                #         0.25*(CUM_HOSP_RATE_OVERALL[0][3]-CUM_HOSP_RATE_OVERALL[0][2])*0.01
+                #     )
+                # else:
+                self.prevImmFromInfMean.append(None)
+                self.prevImmFromInfVar.append(None)
 
                 # vaccination rate
                 if week == VACCINE_COVERAGE_OVER_TIME[-1][0]:
