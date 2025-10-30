@@ -3,7 +3,7 @@ from apacepy.inputs import InfectivityFromR0
 from deampy.parameters import Constant, Multinomial, AnOutcomeOfAMultiVariateDist, Inverse, Logit, Product, \
     OneMinus, MatrixOfParams, TimeDependentSigmoid, TenToPower, \
     Beta, Uniform, UniformDiscrete, Equal, OneMinusTimes, \
-    SigmoidOnModelOutput, TimeDependentCosine
+    SigmoidOnModelOutput, TimeDependentCosine, ProbFromOdd
 from definitions import AgeGroups, Variants, ProfileDefiner
 
 
@@ -49,9 +49,9 @@ class COVIDParameters(EpiParameters):
         self.durE = Uniform(1*d, 7*d) # Beta(mean=5 * d, st_dev=0.5 * d, minimum=1.5 * d, maximum=6 * d)
         self.durI = Uniform(1*d, 7*d) # Beta(mean=4 * d, st_dev=0.5 * d, minimum=2 * d, maximum=8 * d)
         self.durR = Uniform(0.25, 1)
-        self.probHosp18To64 = Uniform(0.0001, 0.01)  # age group 18-29 as the reference
-        self.exponentRelativeProbHosp0To17 = Uniform(-3, 2)
-        self.exponentRelativeProbHosp65Plus = Uniform(-3, 2)
+        self.probHosp18To64 = Uniform(0.001, 0.01)  # age group 18-29 as the reference
+        self.exponentRelativeOddHosp0To17 = Uniform(-2, 2)
+        self.exponentRelativeOddHosp65Plus = Uniform(-2, 2)
 
         # seasonality
         self.seasonalityParams = [
@@ -172,7 +172,7 @@ class COVIDParameters(EpiParameters):
 
         self.importRateByVariant = [None]*self.nVariants
 
-        self.relativeProbHospByAge = [None] * self.nAgeGroups
+        self.relativeOddHospByAge = [None] * self.nAgeGroups
         self.probHospByAgeAndProfile = [[None]*self.nProfiles for a in range(self.nAgeGroups)]
         self.probDeathIfHospByAgeAndProfile = [None] * self.nAgeGroups
 
@@ -280,14 +280,14 @@ class COVIDParameters(EpiParameters):
                         else:
                             self.suspInRByProfileByVariant[p][against_v] = Constant(0)
 
-        # relative probability of hospitalization to age 18-29
+        # relative odd of hospitalization to age 18-29
         for a in range(self.nAgeGroups):
             if a in (AgeGroups.Age_18_29.value, AgeGroups.Age_30_49.value, AgeGroups.Age_50_64.value):
-                self.relativeProbHospByAge[a] = Constant(1)
+                self.relativeOddHospByAge[a] = Constant(1)
             elif a in (AgeGroups.Age_0_4.value, AgeGroups.Age_5_12.value, AgeGroups.Age_13_17.value):
-                self.relativeProbHospByAge[a] = TenToPower(self.exponentRelativeProbHosp0To17)
+                self.relativeOddHospByAge[a] = TenToPower(self.exponentRelativeOddHosp0To17)
             else:
-                self.relativeProbHospByAge[a] = TenToPower(self.exponentRelativeProbHosp65Plus)
+                self.relativeOddHospByAge[a] = TenToPower(self.exponentRelativeOddHosp65Plus)
 
         # probability of hospitalization by age and profile
         for a in range(self.nAgeGroups):
@@ -295,13 +295,13 @@ class COVIDParameters(EpiParameters):
                 for vs in range(self.nVaccStatus):
                     p = self.pd.get_profile_index(variant=v, vacc_status=vs)
                     if vs == 0 and v == Variants.ORIGINAL.value:
-                        self.probHospByAgeAndProfile[a][p] = Product(
-                            parameters=[self.probHosp18To64, self.relativeProbHospByAge[a]])
+                        self.probHospByAgeAndProfile[a][p] = ProbFromOdd(
+                            par_p_ref=self.probHosp18To64, par_multiplier= self.relativeOddHospByAge[a])
                     else:
                         # adjust with respect to the profile of original variant and unvaccinated
-                        self.probHospByAgeAndProfile[a][p] = Product(
-                            parameters=[self.probHospByAgeAndProfile[a][0],
-                                        self.ratioProbHospByProfile[p]])
+                        self.probHospByAgeAndProfile[a][p] = ProbFromOdd(
+                            par_p_ref=self.probHospByAgeAndProfile[a][0],
+                            par_multiplier=self.ratioProbHospByProfile[p])
 
         # probability of death by age
         for a in range(self.nAgeGroups):
@@ -423,9 +423,9 @@ class COVIDParameters(EpiParameters):
 
              # prob hospitalization
              'Prob hosp for 18-64': self.probHosp18To64,
-             'Exponent relative prob hosp for 0-17': self.exponentRelativeProbHosp0To17,
-             'Exponent relative prob hosp for 65+': self.exponentRelativeProbHosp65Plus,
-             'Relative prob hosp': self.relativeProbHospByAge,
+             'Exponent relative odd hosp for 0-17': self.exponentRelativeOddHosp0To17,
+             'Exponent relative odd hosp for 65+': self.exponentRelativeOddHosp65Plus,
+             'Relative prob hosp': self.relativeOddHospByAge,
              'Prob hosp': self.probHospByAgeAndProfile,
 
              # time in compartments
