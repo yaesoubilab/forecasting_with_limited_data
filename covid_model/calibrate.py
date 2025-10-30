@@ -1,10 +1,8 @@
-import warnings
-
 import apacepy.calibration as calib
 from covid_model.scr.model import build_covid_model
 from covid_model.scr.settings import COVIDSettings
 from deampy.in_out_functions import make_directory
-from definitions import N_SIM_CALIBRATION, N_SIM_TRAINING, N_SIM_VALIDATION, CALIB_PERIOD, ROOT_DIR
+from definitions import N_SIM_CALIBRATION, N_SIM_TRAINING, CALIB_PERIOD, ROOT_DIR
 from simulate_many import simulate
 
 RUN_IN_PARALLEL = True  # set True to run the simulated trajectories in parallel
@@ -55,14 +53,14 @@ if __name__ == "__main__":
     file.write('Number of trajectories discarded: {}\n'.format(calibration.nTrajsDiscarded))
     file.write('Calibration duration (seconds): {}\n'.format(round(calibration.runTime, 1)))
     file.write('Number of trajectories with non-zero probability: {}\n'.format(calibration.nTrajsWithNonZeroProb))
-    n_trajs_needed = N_SIM_TRAINING+N_SIM_VALIDATION
-    if calibration.nTrajsWithNonZeroProb < n_trajs_needed:
-        warnings.warn('\nNumber of trajectories with non-zero probability ({}) is less than '
-                      'the number of trajectories needed '
-                      'for training and validating the predictive models ({}).'
-                      '\nIncrease the number of trajectories '
-                      'used for calibration which is currently {}.'
-                      .format(calibration.nTrajsWithNonZeroProb, n_trajs_needed, N_SIM_CALIBRATION))
+    # n_trajs_needed = N_SIM_TRAINING+N_SIM_VALIDATION
+    # if calibration.nTrajsWithNonZeroProb < n_trajs_needed:
+    #     warnings.warn('\nNumber of trajectories with non-zero probability ({}) is less than '
+    #                   'the number of trajectories needed '
+    #                   'for training and validating the predictive models ({}).'
+    #                   '\nIncrease the number of trajectories '
+    #                   'used for calibration which is currently {}.'
+    #                   .format(calibration.nTrajsWithNonZeroProb, n_trajs_needed, N_SIM_CALIBRATION))
 
     file.close()
 

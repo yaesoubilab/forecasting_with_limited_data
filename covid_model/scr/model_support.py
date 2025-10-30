@@ -4,7 +4,8 @@ from apacepy.features_conditions import FeatureSurveillance, FeatureIntervention
     ConditionOnFeatures, FeatureEpidemicTime, ConditionOnConditions
 
 from covid_model.scr.data import MAX_HOSP_OCC_RATE, MIN_HOSP_OCC_RATE, MAX_HOSP_RATE_OVERALL, \
-    MIN_HOSP_RATE_OVERALL, MAX_PREV_IMMUNE_FROM_INF, CUM_HOSP_RATE_OVERALL
+    MIN_HOSP_RATE_OVERALL, MAX_PREV_IMMUNE_FROM_INF, CUM_HOSP_RATE_OVERALL, \
+    MAX_HOSP_RATE_BY_AGE, MIN_HOSP_RATE_BY_AGE
 from definitions import FEASIBILITY_PERIOD, SIM_DURATION
 
 
@@ -149,10 +150,10 @@ def add_calibration_info(settings,
             feasible_max=MAX_HOSP_RATE_OVERALL / 100000,
             min_threshold_to_hit=MIN_HOSP_RATE_OVERALL / 100000,
             period=[0, FEASIBILITY_PERIOD]))
-    # for a in range(age_groups_profiles.nAgeGroups):
-    #     new_hosp_rate_by_age[a+1].add_feasible_conditions(
-    #         feasible_conditions=FeasibleConditions(feasible_max=MAX_HOSP_RATE_BY_AGE[a] / 100000,
-    #                                                min_threshold_to_hit=MIN_HOSP_RATE_BY_AGE[a] / 100000))
+    for a in range(age_groups_profiles.nAgeGroups):
+        new_hosp_rate_by_age[a+1].add_feasible_conditions(
+            feasible_conditions=FeasibleConditions(feasible_max=MAX_HOSP_RATE_BY_AGE[a] / 100000,
+                                                   min_threshold_to_hit=MIN_HOSP_RATE_BY_AGE[a] / 100000))
 
     # feasibility range of prevalence of population with immunity after infection
     prev_immune_from_inf.add_feasible_conditions(
