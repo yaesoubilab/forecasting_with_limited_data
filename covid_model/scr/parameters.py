@@ -51,7 +51,7 @@ class COVIDParameters(EpiParameters):
         self.durR = Uniform(0.25, 1)
         self.probHosp18To64 = Uniform(0.001, 0.01)  # age group 18-29 as the reference
         self.exponentRelativeOddHosp0To17 = Uniform(-2, 2)
-        self.exponentRelativeOddHosp65Plus = Uniform(-2, 2)
+        self.exponentRelativeOddHosp65Plus = Uniform(-2, 5)
 
         # seasonality
         self.seasonalityParams = [
@@ -73,7 +73,7 @@ class COVIDParameters(EpiParameters):
         self.ratioToIncreaseDurRAfterVacc = Uniform(1.0, 2.0)
 
         # susceptibility against novel variant in unvaccinated R
-        self.suscToNovelInUnvacR = Uniform(0, 0.5)
+        self.suscToNovelInUnvacR = Uniform(0, 1)
 
         # probability that an imported case is infected with the novel strain
         self.paramsForRateDeltaVariant = [Beta(mean=7, st_dev=0.5, minimum=5, maximum=9),  # b
@@ -137,7 +137,7 @@ class COVIDParameters(EpiParameters):
         self.y1Thresholds = [Uniform(0, 0.0005), Uniform(0, 0.0005)]  # on/off
         self.y1MaxHospOcc = Uniform(5 / 100000 / 4, 15 / 100000 / 4)
         self.bEffOfControlMeasure = Inverse(par=self.y1MaxHospOcc)
-        self.y1MaxEff = Uniform(0.5, 0.85)
+        self.y1MaxEff = Uniform(0.25, 0.75)
         self.y1EffOfControlMeasures = SigmoidOnModelOutput(
             par_b=self.bEffOfControlMeasure,
             par_max=self.y1MaxEff)
