@@ -135,16 +135,18 @@ VACCINE_COVERAGE_BY_AGE = [
 # by the end of the feasibility period
 # UP_FACTOR = 1.25
 # DOWN_FACTOR = 0.75
-MAX_HOSP_RATE_OVERALL = 150  # per 100,000 population
-MIN_HOSP_RATE_OVERALL = 1  # per 100,000 population
+MAX_HOSP_RATE_OVERALL = 200  # per 100,000 population
+MIN_HOSP_RATE_OVERALL = 0.5  # per 100,000 population
 
 # these two are not currently being used
 MAX_HOSP_RATE_BY_AGE = [250]*8 # np.array([24.3, 9.0, 10.9, 14.1, 41.2, 66.3, 124.6, 318.0])
 MIN_HOSP_RATE_BY_AGE = [0]*8  # np.array([2, 0.9, 1.7, 2.8, 5.7, 11.1, 24.7, 71.5]) * DOWN_FACTOR
 
 # ranges of weekly hospital occupancy
-MAX_HOSP_OCC_RATE = 100
-MIN_HOSP_OCC_RATE = 1
+MAX_HOSP_OCC_RATE = 200
+MIN_HOSP_OCC_RATE = 0.5
+
+MAX_CUM_HOSP_RATE_OVERALL = 2500  # per 100,000 population
 
 CUM_HOSP_RATE_OVERALL = [[92, 768, 301.7, 1050.3]]  # Overall
 CUM_HOSP_RATE_BY_AGE = [

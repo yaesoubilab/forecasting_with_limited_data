@@ -5,7 +5,7 @@ from apacepy.features_conditions import FeatureSurveillance, FeatureIntervention
 
 from covid_model.scr.data import MAX_HOSP_OCC_RATE, MIN_HOSP_OCC_RATE, MAX_HOSP_RATE_OVERALL, \
     MIN_HOSP_RATE_OVERALL, MAX_PREV_IMMUNE_FROM_INF, CUM_HOSP_RATE_OVERALL, \
-    MAX_HOSP_RATE_BY_AGE, MIN_HOSP_RATE_BY_AGE
+    MAX_HOSP_RATE_BY_AGE, MIN_HOSP_RATE_BY_AGE, MAX_CUM_HOSP_RATE_OVERALL
 from definitions import FEASIBILITY_PERIOD, SIM_DURATION
 
 
@@ -165,11 +165,11 @@ def add_calibration_info(settings,
     #     ratios=settings.prevImmFromInfMean, variances=settings.prevImmFromInfVar)
 
     # calibration information for the overall hospitalization rate
-    cum_hosp_rate_by_age[0].add_calibration_targets(
-        ratios=settings.cumHospRateMean, variances=settings.cumHospRateVar)
+    # cum_hosp_rate_by_age[0].add_calibration_targets(
+    #     ratios=settings.cumHospRateMean, variances=settings.cumHospRateVar)
     cum_hosp_rate_by_age[0].add_feasible_conditions(
         feasible_conditions=FeasibleConditions(
-            feasible_max=CUM_HOSP_RATE_OVERALL[0][3]*1.25 / 100000,
+            feasible_max=MAX_CUM_HOSP_RATE_OVERALL/100000, #CUM_HOSP_RATE_OVERALL[0][3]*1.25 / 100000,
             period=[0, FEASIBILITY_PERIOD]))
 
     # # calibration information for hospitalization rate by age
@@ -178,14 +178,14 @@ def add_calibration_info(settings,
     #         ratios=settings.cumHospRateByAgeMean[a], survey_sizes=settings.cumHospRateByAgeN[a])
 
     # calibration information for the overall vaccination coverage
-    cum_vaccine_rate_by_age[0].add_calibration_targets(
-        ratios=settings.cumVaccRateMean, survey_sizes=settings.cumVaccRateN)
+    # cum_vaccine_rate_by_age[0].add_calibration_targets(
+    #     ratios=settings.cumVaccRateMean, survey_sizes=settings.cumVaccRateN)
 
     # by age
-    for a in range(age_groups_profiles.nAgeGroups):
-        if a > 1:  # no age 0-4 and 5-12
-            cum_vaccine_rate_by_age[a + 1].add_calibration_targets(
-                ratios=settings.cumVaccRateByAgeMean[a], variances=settings.cumVaccRateByAgeVar[a])
+    # for a in range(age_groups_profiles.nAgeGroups):
+    #     if a > 1:  # no age 0-4 and 5-12
+    #         cum_vaccine_rate_by_age[a + 1].add_calibration_targets(
+    #             ratios=settings.cumVaccRateByAgeMean[a], variances=settings.cumVaccRateByAgeVar[a])
 
     # # calibration information for the percentage of infection associated with the novel variant
     # perc_incd_delta.add_calibration_targets(
@@ -195,9 +195,9 @@ def add_calibration_info(settings,
     perc_incd_delta.add_feasible_conditions(
         feasible_conditions=FeasibleConditions(
             min_threshold_to_hit=0.2,
-            period=[1, FEASIBILITY_PERIOD+2/52]))
+            period=[1, FEASIBILITY_PERIOD]))
 
-    perc_incd_novel.add_feasible_conditions(
-        feasible_conditions=FeasibleConditions(
-            feasible_max=0.0,
-            period=[0.5, FEASIBILITY_PERIOD]))
+    # perc_incd_novel.add_feasible_conditions(
+    #     feasible_conditions=FeasibleConditions(
+    #         feasible_max=0.0,
+    #         period=[0.5, FEASIBILITY_PERIOD]))
