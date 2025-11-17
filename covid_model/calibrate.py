@@ -5,7 +5,7 @@ from deampy.in_out_functions import make_directory
 from definitions import N_SIM_CALIBRATION, N_SIM_TRAINING, CALIB_PERIOD, ROOT_DIR
 from simulate_many import simulate
 
-RUN_IN_PARALLEL = False  # set True to run the simulated trajectories in parallel
+RUN_IN_PARALLEL = True  # set True to run the simulated trajectories in parallel
 
 """
 To calibrate the model against the data provided under covid_model/data.py to identify 
