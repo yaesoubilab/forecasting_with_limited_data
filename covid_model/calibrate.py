@@ -69,7 +69,7 @@ if __name__ == "__main__":
 
     # simulate the calibrated model
     simulate(n=N_SIM_TRAINING,
-             n_to_display=min(100, N_SIM_TRAINING),
+             n_to_display=min(200, N_SIM_TRAINING),
              calibrated=True,
              sample_seeds_by_weights=False)
 
