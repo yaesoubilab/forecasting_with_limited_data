@@ -4,7 +4,7 @@ from covid_model.visualization.plot_trajs import plot
 from scr import model as M
 from scr.settings import COVIDSettings
 
-N = 16  # N_SIM_TRAINING  # number of simulation
+N = 32  # N_SIM_TRAINING  # number of simulation
 
 IF_PARALLEL = True
 USE_CALIBRATED_MODEL = True
