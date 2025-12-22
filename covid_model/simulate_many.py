@@ -4,9 +4,7 @@ from covid_model.visualization.plot_trajs import plot
 from scr import model as M
 from scr.settings import COVIDSettings
 
-N = 2  # N_SIM_TRAINING  # number of simulation
-IF_NOVEL_VARIANT = True     # default True
-IF_MITIGATION = True        # default True
+N = 16  # N_SIM_TRAINING  # number of simulation
 
 IF_PARALLEL = True
 USE_CALIBRATED_MODEL = True
@@ -15,16 +13,13 @@ USE_CALIBRATED_MODEL = True
 def simulate(n=N,
              n_to_display=None,
              calibrated=True, seeds=None, weights=None, sample_seeds_by_weights=False,
-             novel_variant_will_emerge=True, mitigating_strategies_on=True,
              print_summary_stats=True,
              folder_to_save_plots=None):
 
     print('Simulating ...')
 
     # get model settings
-    sets = COVIDSettings(
-        novel_variant_will_emerge=novel_variant_will_emerge,
-        mitigating_strategies_on=mitigating_strategies_on)
+    sets = COVIDSettings()
 
     # build multiple epidemics
     multi_model = MultiEpidemics(model_settings=sets)
@@ -65,7 +60,5 @@ if __name__ == "__main__":
 
     simulate(n=N,
              n_to_display=N,
-             calibrated=USE_CALIBRATED_MODEL,
-             novel_variant_will_emerge=IF_NOVEL_VARIANT,
-             mitigating_strategies_on=IF_MITIGATION)
+             calibrated=USE_CALIBRATED_MODEL)
 

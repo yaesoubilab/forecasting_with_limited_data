@@ -10,7 +10,7 @@ from definitions import AgeGroups, Variants, ProfileDefiner
 class COVIDParameters(EpiParameters):
     """ class to contain the parameters of the COVID model """
 
-    def __init__(self, novel_variant_will_emerge):
+    def __init__(self):
         EpiParameters.__init__(self)
 
         self.nAgeGroups = len(AgeGroups)
@@ -25,9 +25,9 @@ class COVIDParameters(EpiParameters):
         # -------- model main parameters -------------
         # age groups: ['0-4yrs', '5-12yrs', '13-17yrs', '18-29yrs', '30-49yrs', '50-64yrs', '65-74yrs', '75+yrs']
         us_age_dist = [0.060, 0.100, 0.064, 0.163, 0.256, 0.192, 0.096, 0.069]
-        # hosp_relative_risk = [0.5, 0.5, 0.25, 1, 2, 6, 20, 65]
-        # prob_death = [0.002, 0.002, 0.002, 0.026, 0.026, 0.079, 0.141, 0.209]
+        # probability of death if hospitalized by age group
         prob_death = [0.01]*8
+        # rate of importation of new infection
         import_rate = 52 * 5 / 8 # distributed uniformly over age groups
         contact_matrix = [
             [2.598, 1.312, 0.316, 2.551, 1.08, 1.146, 0.258, 0.141],
@@ -49,7 +49,8 @@ class COVIDParameters(EpiParameters):
         self.durE = Uniform(1*d, 7*d) # Beta(mean=5 * d, st_dev=0.5 * d, minimum=1.5 * d, maximum=6 * d)
         self.durI = Uniform(1*d, 7*d) # Beta(mean=4 * d, st_dev=0.5 * d, minimum=2 * d, maximum=8 * d)
         self.durR = Uniform(0.25, 1)
-        self.probHosp18To64 = Uniform(0.001, 0.01)  # age group 18-29 as the reference
+        self.exponentProbHosp18To64 = Uniform(-3, -2) # age group 18-29 as the reference
+        # self.probHosp18To64 = Uniform(0.001, 0.01)  # age group 18-29 as the reference
         self.exponentRelativeOddHosp0To17 = Uniform(-2, 2)
         self.exponentRelativeOddHosp65Plus = Uniform(-2, 5)
 
@@ -79,14 +80,9 @@ class COVIDParameters(EpiParameters):
         self.paramsForRateDeltaVariant = [Beta(mean=7, st_dev=0.5, minimum=5, maximum=9),  # b
                                           Uniform(1.5, 1.75),  # t-middle
                                           Constant(import_rate)]  # max
-        if novel_variant_will_emerge:
-            self.paramsForRateNovelVariant = [Beta(mean=7, st_dev=0.5, minimum=5, maximum=9),  # b
-                                              Uniform(1.5, 2), # t_middle
-                                              Uniform(0.0, import_rate)]  # max
-        else:
-            self.paramsForRateNovelVariant = [Beta(mean=7, st_dev=0.5, minimum=5, maximum=9),  # b
-                                              Uniform(10, 12), # t_middle
-                                              Uniform(0.0, 0.005)]  # max
+        self.paramsForRateNovelVariant = [Beta(mean=7, st_dev=0.5, minimum=5, maximum=9),  # b
+                                          Uniform(1.5, 2), # t_middle
+                                          Uniform(0.0, import_rate)]  # max
 
         # parameters related to novel variants
         for v in range(self.nVariants):
@@ -100,11 +96,14 @@ class COVIDParameters(EpiParameters):
                 self.ratioProbHospByVariant.append(Uniform(0.5, 2))
 
         # parameters related to vaccine effectiveness
-        self.durVacImmunity = Uniform(0.5, 2.5)
+        self.durVacImmunity = Uniform(0.5, 2)
         # [original, delta , novel ]
         self.vacEffAgainstInfByVariant = [Uniform(0.0, 1) for i in range(len(Variants))]
         self.vacEffReducingInfectiousByVariant = [Uniform(0.25, 0.75) for i in range(len(Variants))]
-        self.vacEffAgainstHospByVariant = [Uniform(0.85, 1), Uniform(0.75, 1), Uniform(0.5, 1)]
+        self.vacEffAgainstHospByVariant = [
+            Uniform(0.5, 1),
+            Uniform(0.5, 1),
+            Uniform(0.5, 1)]
 
         # vaccination rate is age-dependent
         self.vaccRateParams = [Uniform(minimum=-20, maximum=-10),    # b
@@ -114,13 +113,13 @@ class COVIDParameters(EpiParameters):
                                ]
         self.vaccRateTMinByAge = [
             Constant(100),                      # 0-4
-            Uniform(minimum=1.66, maximum=1.8),    # 5-12
-            Uniform(minimum=1.0, maximum=1.4),  # 13-17
-            Uniform(minimum=0.85, maximum=1.25),  # 18-29
-            Uniform(minimum=0.85, maximum=1.25),  # 30-49
-            Uniform(minimum=0.85, maximum=1.25),  # 50-64
-            Uniform(minimum=0.75, maximum=1.15),  # 65-75
-            Uniform(minimum=0.7, maximum=1.1)   # 75+
+            Uniform(minimum=0.75, maximum=1.25),    # 5-12
+            Uniform(minimum=0.75, maximum=1.25),  # 13-17
+            Uniform(minimum=0.75, maximum=1.25),  # 18-29
+            Uniform(minimum=0.75, maximum=1.25),  # 30-49
+            Uniform(minimum=0.75, maximum=1.25),  # 50-64
+            Uniform(minimum=0.75, maximum=1.25),  # 65-75
+            Uniform(minimum=0.75, maximum=1.25)   # 75+
         ]
         self.vaccRateMaxByAge = [
             Constant(0),                      # 0-4
@@ -128,13 +127,15 @@ class COVIDParameters(EpiParameters):
             Uniform(minimum=1, maximum=3),  # 13-17
             Uniform(minimum=1, maximum=3),  # 18-29
             Uniform(minimum=1, maximum=3),  # 30-49
-            Uniform(minimum=2, maximum=4),  # 50-64
-            Uniform(minimum=3, maximum=5),  # 65-75
-            Uniform(minimum=2, maximum=4)   # 75+
+            Uniform(minimum=1, maximum=4),  # 50-64
+            Uniform(minimum=1, maximum=4),  # 65-75
+            Uniform(minimum=1, maximum=4)   # 75+
         ]
 
         # year 1 physical distancing properties
-        self.y1Thresholds = [Uniform(0, 0.0005), Uniform(0, 0.0005)]  # on/off
+        self.y1Thresholds = [
+            Uniform(1/100000, 50 / 100000),
+            Uniform(1/100000, 50 / 100000)]  # on/off
         self.y1MaxHospOcc = Uniform(5 / 100000 / 4, 15 / 100000 / 4)
         self.bEffOfControlMeasure = Inverse(par=self.y1MaxHospOcc)
         self.y1MaxEff = Uniform(0.25, 0.75)
@@ -290,6 +291,7 @@ class COVIDParameters(EpiParameters):
                 self.relativeOddHospByAge[a] = TenToPower(self.exponentRelativeOddHosp65Plus)
 
         # probability of hospitalization by age and profile
+        self.probHosp18To64 = TenToPower(self.exponentProbHosp18To64)
         for a in range(self.nAgeGroups):
             for v in range(self.nVariants):
                 for vs in range(self.nVaccStatus):
@@ -422,9 +424,10 @@ class COVIDParameters(EpiParameters):
              'Ratio of hospitalization probability by profile': self.ratioProbHospByProfile,
 
              # prob hospitalization
-             'Prob hosp for 18-64': self.probHosp18To64,
+             'Exponent prob hosp for 18-64': self.exponentProbHosp18To64,
              'Exponent relative odd hosp for 0-17': self.exponentRelativeOddHosp0To17,
              'Exponent relative odd hosp for 65+': self.exponentRelativeOddHosp65Plus,
+             'Prob hosp for 18-64': self.probHosp18To64,
              'Relative prob hosp': self.relativeOddHospByAge,
              'Prob hosp': self.probHospByAgeAndProfile,
 

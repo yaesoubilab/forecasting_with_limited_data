@@ -9,11 +9,10 @@ from covid_model.scr.data import MAX_HOSP_OCC_RATE, MIN_HOSP_OCC_RATE, MAX_HOSP_
 from definitions import FEASIBILITY_PERIOD, SIM_DURATION
 
 
-def get_interventions_features_conditions(params, hosp_occupancy_rate, mitigating_strategies_on):
+def get_interventions_features_conditions(params, hosp_occupancy_rate):
     """
     :param params: model parameters
     :param hosp_occupancy_rate:
-    :param mitigating_strategies_on:
     :return: (interventions, features, conditions)
     """
 
@@ -108,13 +107,10 @@ def get_interventions_features_conditions(params, hosp_occupancy_rate, mitigatin
         condition_to_turn_off=con_off_intv_y1)
     y1_intv.add_decision_rule(decision_rule=decision_rule_y1)
 
-    if mitigating_strategies_on:
-        decision_rule_y2 = ConditionBasedDecisionRule(
-            default_switch_value=0,
-            condition_to_turn_on=con_on_intv_y2,
-            condition_to_turn_off=con_off_intv_y2)
-    else:
-        decision_rule_y2 = PredeterminedDecisionRule(predetermined_switch_value=0)
+    decision_rule_y2 = ConditionBasedDecisionRule(
+        default_switch_value=0,
+        condition_to_turn_on=con_on_intv_y2,
+        condition_to_turn_off=con_off_intv_y2)
     y2_intv.add_decision_rule(decision_rule=decision_rule_y2)
 
     # make the list of features, conditions, and interventions

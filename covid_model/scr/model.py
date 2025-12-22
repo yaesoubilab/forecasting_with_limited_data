@@ -17,7 +17,7 @@ def build_covid_model(model):
     sets = model.settings
 
     # parameters of the COVID model
-    params = COVIDParameters(novel_variant_will_emerge=sets.novelVariantWillEmerge)
+    params = COVIDParameters()
 
     pd = ProfileDefiner(n_age_groups=params.nAgeGroups, n_variants=params.nVariants, n_vacc_status=2)
 
@@ -96,7 +96,7 @@ def build_covid_model(model):
                 name='Vaccination in R-' + str_a_p,
                 destination_compartment=Rs[dest_after_vacc_in_recovered])
 
-        # count vaccinations among susceptibles
+        # count vaccinations among susceptible individuals
         counting_vacc_in_S[a] = Counter(name='Vaccination in S-' + str_a,
                                         destination_compartment=Vs[a])
 
@@ -504,8 +504,7 @@ def build_covid_model(model):
     # --------- interventions, features, conditions ---------
     interventions, features, conditions = get_interventions_features_conditions(
         params=params,
-        hosp_occupancy_rate=hosp_occupancy_rate,
-        mitigating_strategies_on=sets.mitigatingStrategiesOn)
+        hosp_occupancy_rate=hosp_occupancy_rate)
 
     # --------- populate the model ---------
     # change nodes

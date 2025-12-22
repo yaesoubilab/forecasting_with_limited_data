@@ -11,7 +11,6 @@ def simulate(seed):
 
     # get model settings
     sets = COVIDSettings(
-        novel_variant_will_emerge=True,
         if_calibrating=False)
 
     # make an (empty) epidemic model
