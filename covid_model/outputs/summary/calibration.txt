@@ -1,4 +1,0 @@
-Number of calibration processors: 10
-Number of trajectories discarded: 57
-Calibration duration (seconds): 14.0
-Number of trajectories with non-zero probability: 10
