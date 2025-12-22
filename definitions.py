@@ -7,12 +7,12 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 # calibration settings
 FEASIBILITY_PERIOD = 2  # years (from Mar-1, 2020 to Dec-1) -> week 91
 CALIB_PERIOD = 2  # years (simulation duration during calibration)
-N_SIM_CALIBRATION = 1000  # number of simulated trajectories used for calibration
+N_SIM_CALIBRATION = 10  # number of simulated trajectories used for calibration
 
 SIM_DURATION = 2  # years (until Jun-1, 2022)
 
 # number of simulation runs used for training and validation
-N_SIM_TRAINING = 1000
+N_SIM_TRAINING = 10
 
 # survey sizes
 N_NOVEL_INCD = 1521

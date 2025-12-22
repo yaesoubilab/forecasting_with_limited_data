@@ -30,8 +30,8 @@ figures will be stored in:
 
 if __name__ == "__main__":
 
-    make_directory(ROOT_DIR + '/outputs/summary/')
-    file = open(ROOT_DIR + '/outputs/summary/calibration.txt', 'w')
+    make_directory(ROOT_DIR + '/covid_model/outputs/summary/')
+    file = open(ROOT_DIR + '/covid_model/outputs/summary/calibration.txt', 'w')
 
     # get model settings
     sets = COVIDSettings(if_calibrating=True)
@@ -53,14 +53,6 @@ if __name__ == "__main__":
     file.write('Number of trajectories discarded: {}\n'.format(calibration.nTrajsDiscarded))
     file.write('Calibration duration (seconds): {}\n'.format(round(calibration.runTime, 1)))
     file.write('Number of trajectories with non-zero probability: {}\n'.format(calibration.nTrajsWithNonZeroProb))
-    # n_trajs_needed = N_SIM_TRAINING+N_SIM_VALIDATION
-    # if calibration.nTrajsWithNonZeroProb < n_trajs_needed:
-    #     warnings.warn('\nNumber of trajectories with non-zero probability ({}) is less than '
-    #                   'the number of trajectories needed '
-    #                   'for training and validating the predictive models ({}).'
-    #                   '\nIncrease the number of trajectories '
-    #                   'used for calibration which is currently {}.'
-    #                   .format(calibration.nTrajsWithNonZeroProb, n_trajs_needed, N_SIM_CALIBRATION))
 
     file.close()
 
