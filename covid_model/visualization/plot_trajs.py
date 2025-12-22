@@ -31,10 +31,10 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
     sim_outcomes = A.SimOutcomeTrajectories(csv_directory=directory)
 
     # defaults
-    SIM_DURATION = Def.SIM_DURATION*52
-    A.X_RANGE = (0, SIM_DURATION)     # x-axis range
+    sim_dur_weeks = Def.SIM_DURATION*52
+    A.X_RANGE = (0, sim_dur_weeks+.01)     # x-axis range
     A.X_TICKS = (0, 52/2)      # x-axis ticks (min at 0 with interval of 5)
-    A.X_LABEL = 'Weeks since March 1, 2020'     # x-axis label
+    A.X_LABEL = 'Simulation Week'     # x-axis label
 
     pd = Def.ProfileDefiner(
         n_age_groups=len(AgeGroups), n_variants=len(Variants), n_vacc_status=2)
@@ -121,38 +121,40 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
         outcome_name='Obs: Cumulative hospitalization rate',
         title='Cumulative hospitalizations\n(per 100,000 population)',
         y_range=(0, 1000*3), y_multiplier=100000, x_multiplier=prev_multiplier,
-        calibration_info=A.CalibrationTargetPlotInfo(
-            rows_of_data=CUM_HOSP_RATE_OVERALL
-        ))
+        # calibration_info=A.CalibrationTargetPlotInfo(
+        #     rows_of_data=CUM_HOSP_RATE_OVERALL
+        # )
+    )
     obs_prev_immune_from_inf = A.TrajPlotInfo(
         outcome_name='Obs: Prevalence with immunity from infection',
         title='Prevalence of population with\nimmunity from infection (%)',
         y_range=(0, 100), y_multiplier=100, x_multiplier=prev_multiplier,
-        # calibration_info=A.CalibrationTargetPlotInfo(
-        #     rows_of_data=PREV_IMMUNE_FROM_INF,
-        #     feasible_range_info=A.FeasibleRangeInfo(
-        #         x_range=[0, FEASIBILITY_PERIOD * 52],
-        #         y_range=[0, MAX_PREV_IMMUNE_FROM_INF]))
+        calibration_info=A.CalibrationTargetPlotInfo(
+            feasible_range_info=A.FeasibleRangeInfo(
+                x_range=[0, FEASIBILITY_PERIOD * 52],
+                y_range=[0, MAX_PREV_IMMUNE_FROM_INF]))
     )
     obs_cum_vacc_rate = A.TrajPlotInfo(
         outcome_name='Obs: Cumulative vaccination rate',
         title='Prevalence of vaccinated\nindividuals (%)',
         y_range=(0, 100), y_multiplier=100, x_multiplier=prev_multiplier,
-        calibration_info=A.CalibrationTargetPlotInfo(
-            rows_of_data=D.VACCINE_COVERAGE_OVER_TIME,
-            if_connect_obss=True))
+        # calibration_info=A.CalibrationTargetPlotInfo(
+        #     rows_of_data=D.VACCINE_COVERAGE_OVER_TIME,
+        #     if_connect_obss=True)
+    )
     obs_incd_delta = A.TrajPlotInfo(
         outcome_name='Obs: % of incidence due to Delta',
         title='Incidence associated with\n'
-              'the delta variant (%)',
+              'the first novel variant (%)',
         y_range=(0, 100), y_multiplier=100,
         x_multiplier=obs_incd_multiplier,
-        calibration_info=A.CalibrationTargetPlotInfo(
-            rows_of_data=D.PERC_INF_WITH_NOVEL,
-            if_connect_obss=False))
+        # calibration_info=A.CalibrationTargetPlotInfo(
+        #     rows_of_data=D.PERC_INF_WITH_NOVEL,
+        #     if_connect_obss=False)
+    )
     obs_incd_novel = A.TrajPlotInfo(
         outcome_name='Obs: % of incidence due to Novel',
-        title='Incidence associated\nwith a novel variant (%)',
+        title='Incidence associated\nwith the second novel variant (%)',
         y_range=(0, 100), y_multiplier=100,
         x_multiplier=obs_incd_multiplier)
 
@@ -257,30 +259,32 @@ def plot(prev_multiplier=52, incd_multiplier=1, obs_incd_multiplier=1,
         hosp_rate_by_age.append(A.TrajPlotInfo(
             outcome_name='New hospitalization rate-{}'.format(str_a),
             title=str_a, y_label='New hospitalization rate\n(per 100,000 population)' if a == 0 else None,
-            y_range=(0, 1000), y_multiplier=100000, x_multiplier=incd_multiplier,
-            # calibration_info=A.CalibrationTargetPlotInfo(
-            #     feasible_range_info=A.FeasibleRangeInfo(
-            #         x_range=[0, CALIB_PERIOD * 52], y_range=[0, MAX_HOSP_RATE_BY_AGE[a]]))
+            y_range=(0, 500), y_multiplier=100000, x_multiplier=incd_multiplier,
+            calibration_info=A.CalibrationTargetPlotInfo(
+                feasible_range_info=A.FeasibleRangeInfo(
+                    x_range=[0, FEASIBILITY_PERIOD * 52], y_range=[0, MAX_HOSP_RATE_BY_AGE[a]]))
         ))
 
         cum_hosp_rate_by_age.append(A.TrajPlotInfo(
             outcome_name='Cumulative hospitalization rate-{}'.format(str_a),
             title=str_a, y_label='Cumulative hospitalization rate\n(per 100,000 population)' if a == 0 else None,
             y_range=(0, 5000), y_multiplier=100000, x_multiplier=prev_multiplier,
-            calibration_info=A.CalibrationTargetPlotInfo(rows_of_data=D.CUM_HOSP_RATE_BY_AGE[a])))
+            # calibration_info=A.CalibrationTargetPlotInfo(rows_of_data=D.CUM_HOSP_RATE_BY_AGE[a])
+        ))
 
         age_dist_cum_hosp.append(A.TrajPlotInfo(
             outcome_name='Cumulative hospitalizations-{} (%)'.format(str_a),
             title=str_a, y_label='Age-distribution of\ncumulative hospitalizations (%)' if a == 0 else None,
             y_range=(0, 100), y_multiplier=100, x_multiplier=prev_multiplier,
-            calibration_info=A.CalibrationTargetPlotInfo(rows_of_data=D.HOSP_AGE_DIST[a])))
+            # calibration_info=A.CalibrationTargetPlotInfo(rows_of_data=D.HOSP_AGE_DIST[a])
+        ))
 
         cum_vaccine_rate_by_age.append(A.TrajPlotInfo(
             outcome_name='Cumulative vaccination rate-{}'.format(str_a),
             title=str_a, y_label='Cumulative vaccination rate (%)' if a == 0 else None,
             y_range=(0, 100), y_multiplier=100, x_multiplier=prev_multiplier,
-            calibration_info=A.CalibrationTargetPlotInfo(rows_of_data=VACCINE_COVERAGE_BY_AGE[a],
-                                                         if_connect_obss=True)
+            # calibration_info=A.CalibrationTargetPlotInfo(rows_of_data=VACCINE_COVERAGE_BY_AGE[a],
+            #                                              if_connect_obss=True)
         ))
 
     filename_validation = save_plots_dir+'/calibration.png'
@@ -345,6 +349,6 @@ if __name__ == "__main__":
     plot(prev_multiplier=52,  # to show weeks on the x-axis of prevalence data
          incd_multiplier=sets.simulationOutputPeriod * 52,  # to show weeks on the x-axis of incidence data
          obs_incd_multiplier=sets.observationPeriod * 52,
-         n_random_trajs_to_display=500,
+         n_random_trajs_to_display=200,
          plot_the_size_of_compartments=sets.ifCollectTrajsOfCompartments)
 
