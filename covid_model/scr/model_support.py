@@ -1,11 +1,10 @@
 from apacepy.calibration_support import FeasibleConditions
-from apacepy.control import InterventionAffectingContacts, ConditionBasedDecisionRule, PredeterminedDecisionRule
+from apacepy.control import InterventionAffectingContacts, ConditionBasedDecisionRule
 from apacepy.features_conditions import FeatureSurveillance, FeatureIntervention, \
     ConditionOnFeatures, FeatureEpidemicTime, ConditionOnConditions
 
 from covid_model.scr.data import MAX_HOSP_OCC_RATE, MIN_HOSP_OCC_RATE, MAX_HOSP_RATE_OVERALL, \
-    MIN_HOSP_RATE_OVERALL, MAX_PREV_IMMUNE_FROM_INF, CUM_HOSP_RATE_OVERALL, \
-    MAX_HOSP_RATE_BY_AGE, MIN_HOSP_RATE_BY_AGE, MAX_CUM_HOSP_RATE_OVERALL
+    MIN_HOSP_RATE_OVERALL, MAX_PREV_IMMUNE_FROM_INF, MAX_HOSP_RATE_BY_AGE, MIN_HOSP_RATE_BY_AGE, MAX_CUM_HOSP_RATE_OVERALL, MIN_CUM_HOSP_RATE_OVERALL
 from definitions import FEASIBILITY_PERIOD, SIM_DURATION
 
 
@@ -166,6 +165,7 @@ def add_calibration_info(settings,
     cum_hosp_rate_by_age[0].add_feasible_conditions(
         feasible_conditions=FeasibleConditions(
             feasible_max=MAX_CUM_HOSP_RATE_OVERALL/100000, #CUM_HOSP_RATE_OVERALL[0][3]*1.25 / 100000,
+            min_threshold_to_hit=MIN_CUM_HOSP_RATE_OVERALL/100000,
             period=[0, FEASIBILITY_PERIOD]))
 
     # # calibration information for hospitalization rate by age

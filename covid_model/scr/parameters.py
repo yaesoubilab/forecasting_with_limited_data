@@ -49,7 +49,7 @@ class COVIDParameters(EpiParameters):
         self.durE = Uniform(1*d, 7*d) # Beta(mean=5 * d, st_dev=0.5 * d, minimum=1.5 * d, maximum=6 * d)
         self.durI = Uniform(1*d, 7*d) # Beta(mean=4 * d, st_dev=0.5 * d, minimum=2 * d, maximum=8 * d)
         self.durR = Uniform(0.25, 1)
-        self.exponentProbHosp18To64 = Uniform(-3, -2) # age group 18-29 as the reference
+        self.exponentProbHosp18To64 = Uniform(-3, -1) # age group 18-29 as the reference
         # self.probHosp18To64 = Uniform(0.001, 0.01)  # age group 18-29 as the reference
         self.exponentRelativeOddHosp0To17 = Uniform(-2, 2)
         self.exponentRelativeOddHosp65Plus = Uniform(-2, 5)
