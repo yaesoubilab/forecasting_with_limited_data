@@ -162,7 +162,7 @@ CUM_HOSP_RATE_BY_AGE = [
     [[92, 2973.2, 1553.9, 4313.6]],  # 75+
 ]
 
-MAX_PREV_IMMUNE_FROM_INF = 50
+MAX_PREV_IMMUNE_FROM_INF = 90
 # PREV_IMMUNE_FROM_INF = [
 #     # [24, 5.9, 5.5, 6.3],
 #     # [32, 6.8, 6.5, 7.2],
